@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>خوش آمدید</title>
+  <meta name="description" content="Animated single-page visual home made in one HTML file" />
+  <style>
+    :root{
+      --bg1:#0f1020; --bg2:#1a1b3a; --bg3:#4c1d95;
+      --accent:#7c3aed; --accent2:#22d3ee; --accent3:#f472b6;
+      --glass: rgba(255,255,255,0.08); --glass-stroke: rgba(255,255,255,0.25);
+      --text:#e6e6f0; --muted:#b9b9c9;
+      --shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+
+    /* ---- Reset / Base ---- */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:#0b0c1a; color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Naskh Arabic UI", Arial, sans-serif;
+      overflow:hidden;
+    }
+
+    /* ---- Animated gradient background ---- */
+    .gradient{
+      position:fixed; inset:-20% -20% 0 -20%;
+      background: radial-gradient(60% 80% at 10% 10%, #111132 0%, transparent 60%),
+                  radial-gradient(60% 80% at 90% 20%, #1b2455 0%, transparent 60%),
+                  linear-gradient(120deg, var(--bg1), var(--bg2), var(--bg3));
+      filter: saturate(120%);
+      animation: hue 18s linear infinite;
+      z-index:-3;
+    }
+    @keyframes hue{
+      0%{filter:hue-rotate(0deg) saturate(120%)}
+      100%{filter:hue-rotate(360deg) saturate(120%)}
+    }
+
+    /* ---- Floating blobs ---- */
+    .blob{
+      position:fixed; border-radius:50%;
+      filter: blur(40px); opacity:.65; mix-blend-mode: screen;
+      z-index:-2;
+      animation: float 16s ease-in-out infinite;
+    }
+    .blob.b1{ width:42vmax; height:42vmax; background: radial-gradient(circle at 30% 30%, var(--accent), transparent 60%);
+              top:-10vmax; left:-10vmax; animation-duration: 22s;}
+    .blob.b2{ width:38vmax; height:38vmax; background: radial-gradient(circle at 70% 40%, var(--accent2), transparent 60%);
+              bottom:-8vmax; right:-8vmax; animation-duration: 18s;}
+    .blob.b3{ width:35vmax; height:35vmax; background: radial-gradient(circle at 50% 60%, var(--accent3), transparent 60%);
+              bottom:10vmax; left:10vmax; animation-duration: 26s;}
+    @keyframes float{
+      0%,100%{ transform: translate3d(0,0,0) scale(1)}
+      50%{ transform: translate3d(3vmax,-2vmax,0) scale(1.05)}
+    }
+
+    /* ---- Particle canvas behind ---- */
+    #stars{
+      position:fixed; inset:0; z-index:-1; opacity:.55;
+    }
+
+    /* ---- Center stage (glass card) ---- */
+    .stage{
+      position:relative; height:100%; width:100%;
+      display:grid; place-items:center;
+      padding: clamp(16px, 4vw, 40px);
+    }
+    .card{
+      width:min(900px, 92vw);
+      padding: clamp(22px, 4vw, 48px);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--glass-stroke);
+      position:relative;
+      overflow:hidden;
+      isolation:isolate;
+    }
+
+    /* subtle animated border glow */
+    .card::before{
+      content:""; position:absolute; inset:-2px;
+      background:
+        conic-gradient(from 0deg, transparent 0 160deg, rgba(124,58,237,.6) 180deg, transparent 220deg 360deg),
+        conic-gradient(from 180deg, transparent 0 140deg, rgba(34,211,238,.4) 160deg, transparent 210deg 360deg);
+      filter: blur(18px); z-index:-1; opacity:.6;
+      animation: spin 18s linear infinite;
+    }
+    @keyframes spin{ to{ transform: rotate(360deg)} }
+
+    /* ---- Logo / Title ---- */
+    .logo{
+      display:flex; align-items:center; justify-content:center; gap:18px;
+      margin-bottom: clamp(14px, 2vw, 22px);
+      user-select:none;
+    }
+    .badge{
+      width:56px; height:56px; border-radius:14px;
+      background:
+        radial-gradient(60% 60% at 30% 30%, rgba(255,255,255,.35), transparent 60%),
+        linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 10px 30px rgba(124,58,237,.5), inset 0 0 18px rgba(255,255,255,.18);
+      position:relative;
+      animation: bob 3.2s ease-in-out infinite;
+    }
+    .badge::after{
+      content:""; position:absolute; inset:8px; border-radius:10px;
+      background: radial-gradient(circle at 70% 30%, rgba(255,255,255,.5), transparent 40%),
+                  linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0));
+      mix-blend-mode:screen;
+    }
+    @keyframes bob{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+    .title{
+      font-size: clamp(28px, 6vw, 64px);
+      line-height:1;
+      letter-spacing:.02em;
+      background: linear-gradient(90deg, #fff, #e2e8f0 30%, #cbd5e1);
+      -webkit-background-clip:text; background-clip:text;
+      color: transparent;
+      text-shadow: 0 0 24px rgba(255,255,255,0.15);
+    }
+    .subtitle{
+      text-align:center; color:var(--muted);
+      font-size: clamp(14px, 2.4vw, 18px);
+      margin: 2px 0 22px;
+    }
+
+    /* ---- Decorative lines ---- */
+    .grid-lines{
+      position:absolute; inset:0; pointer-events:none; opacity:.25;
+      background-image:
+        linear-gradient(transparent 95%, rgba(255,255,255,.08) 95%),
+        linear-gradient(90deg, transparent 95%, rgba(255,255,255,.08) 95%);
+      background-size: 40px 40px, 40px 40px;
+      mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+      animation: drift 22s linear infinite;
+    }
+    @keyframes drift{
+      from{ background-position: 0 0, 0 0 }
+      to{ background-position: 40px 40px, 40px 40px }
+    }
+
+    /* ---- Call-to-look buttons (purely visual) ---- */
+    .actions{
+      display:flex; align-items:center; justify-content:center; gap:14px;
+      flex-wrap:wrap; margin-top: 18px;
+    }
+    .btn{
+      --btnbg: linear-gradient(135deg, var(--accent), var(--accent2));
+      position:relative; border:none; cursor:pointer;
+      padding: 12px 18px; border-radius: 12px;
+      color:#0f1220; font-weight:700; letter-spacing:.02em;
+      background: var(--btnbg);
+      box-shadow: 0 10px 22px rgba(34,211,238,.25);
+      transition: transform .25s ease, filter .25s ease;
+    }
+    .btn:hover{ transform: translateY(-3px); filter: brightness(1.08) saturate(1.1) }
+    .btn.alt{
+      --btnbg: linear-gradient(135deg, #f472b6, #fb7185);
+      box-shadow: 0 10px 22px rgba(244,114,182,.25);
+    }
+
+    /* ---- Floating chips (parallax) ---- */
+    .chip{
+      position:absolute; padding:8px 12px; border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.18);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      color:#eaeaf7; font-size:12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.2);
+      transition: transform .2s ease;
+    }
+    .chip i{ font-style:normal; opacity:.85 }
+
+    .chip.c1{ top: -16px; left: 14%; }
+    .chip.c2{ top: 22%; right: -6px; }
+    .chip.c3{ bottom: -14px; left: 8%; }
+    .chip.c4{ bottom: 18%; right: 10%; }
+
+    /* ---- Accessibility: reduce motion ---- */
+    @media (prefers-reduced-motion: reduce){
+      .gradient, .blob, .card::before, .grid-lines{ animation:none }
+      .btn, .chip, .badge{ transition:none }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated layers -->
+  <div class="gradient"></div>
+  <canvas id="stars"></canvas>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <!-- Centerpiece -->
+  <main class="stage" aria-label="Visual Home">
+    <section class="card" aria-hidden="false">
+      <div class="grid-lines"></div>
+
+      <div class="logo">
+        <div class="badge" aria-hidden="true"></div>
+        <h1 class="title">محمد صلی اللہ علیہ وسلم</h1>
+      </div>
+      <p class="subtitle">
+        سید انوار المجتبی ۔۔۔۔ جشن عید میلاد النبی مبارک ہو سبھی کو۔ ✨</p>
+
+      <div class="actions">
+        <button class="btn" type="button">✨خیر البشر کی آمد</button>
+        <button class="btn alt" type="button">🎨 سید المرسلین کی امد</button>
+      </div>
+
+      <!-- Floating chips -->
+      <div class="chip c1"><i>Neon Glow</i></div>
+      <div class="chip c2"><i>Glassmorphism</i></div>
+      <div class="chip c3"><i>Parallax</i></div>
+      <div class="chip c4"><i>Particles</i></div>
+    </section>
+  </main>
+
+  <script>
+    // ---------- Particle "stars" canvas ----------
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles;
+
+    function resize(){
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      initParticles();
+    }
+
+    function initParticles(){
+      const count = Math.min(160, Math.floor((W * H) / 18000));
+      particles = Array.from({length: count}).map(() => ({
+        x: Math.random()*W,
+        y: Math.random()*H,
+        r: Math.random()*1.6 + 0.3,
+        vx: (Math.random()-0.5)*0.25,
+        vy: (Math.random()-0.5)*0.25,
+        a: Math.random()*0.6 + 0.2
+      }));
+    }
+
+    function step(){
+      ctx.clearRect(0,0,W,H);
+      // draw soft gradient veil
+      const g = ctx.createLinearGradient(0,0,W,H);
+      g.addColorStop(0,'rgba(124,58,237,0.05)');
+      g.addColorStop(1,'rgba(34,211,238,0.03)');
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+      // particles
+      for(const p of particles){
+        p.x += p.vx; p.y += p.vy;
+        if(p.x<0||p.x>W) p.vx*=-1;
+        if(p.y<0||p.y>H) p.vy*=-1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(255,255,255,${p.a})`;
+        ctx.shadowBlur = 12; ctx.shadowColor = 'rgba(255,255,255,0.6)';
+        ctx.fill();
+      }
+
+      // lightweight linking lines
+      ctx.shadowBlur = 0;
+      for(let i=0;i<particles.length;i++){
+        const p1 = particles[i];
+        for(let j=i+1; j<particles.length; j++){
+          const p2 = particles[j];
+          const dx=p1.x-p2.x, dy=p1.y-p2.y;
+          const dist = Math.hypot(dx,dy);
+          if(dist<120){
+            const alpha = (1 - dist/120) * 0.12;
+            ctx.strokeStyle = `rgba(180,200,255,${alpha})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    requestAnimationFrame(step);
+
+    // ---------- Parallax chips ----------
+    const chips = Array.from(document.querySelectorAll('.chip'));
+    const card = document.querySelector('.card');
+    window.addEventListener('pointermove', (e)=>{
+      const rect = card.getBoundingClientRect();
+      const cx = rect.left + rect.width/2;
+      const cy = rect.top + rect.height/2;
+      const dx = (e.clientX - cx) / rect.width;
+      const dy = (e.clientY - cy) / rect.height;
+      chips.forEach((chip, i)=>{
+        const strength = (i+1) * 6;
+        chip.style.transform = `translate(${dx*strength}px, ${dy*strength}px)`;
+      });
+    }, {passive:true});
+
+    // Respect reduced motion
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.matches){
+      cancelAnimationFrame(step);
+    }
+
+    // Buttons just pulse for fun
+    document.querySelectorAll('.btn').forEach(b=>{
+      b.addEventListener('mouseenter', ()=> b.animate(
+        [{transform:'translateY(-3px) scale(1)'},{transform:'translateY(-6px) scale(1.03)'}],
+        {duration:250, fill:'forwards', easing:'ease-out'}));
+      b.addEventListener('mouseleave', ()=> b.animate(
+        [{transform:getComputedStyle(b).transform},{transform:'translateY(0) scale(1)'}],
+        {duration:250, fill:'forwards', easing:'ease-out'}));
+    });
+  </script>
+</body>
+</html>
